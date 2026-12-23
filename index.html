@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Perfect Shape — Single-Stroke Challenge</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <!-- MENU VIEW -->
+  <div id="menu-view" class="view active">
+    <header class="menu-header">
+      <div class="title-block">
+        <h1 id="menu-title">PERFECT SHAPE</h1>
+        <p id="stats-label" class="subtitle">Guided Mode • 0 / 100 Completed • Avg Score: 0.0%</p>
+      </div>
+      <div class="header-actions">
+        <input id="search-input" type="search" placeholder="Search shapes..." autocomplete="off" />
+        <button id="menu-memory-btn" class="btn btn-toggle" type="button">Memory Mode: OFF</button>
+        <button id="random-btn" class="btn btn-primary" type="button">Random Shape</button>
+      </div>
+    </header>
+
+    <nav id="category-bar" class="category-bar" aria-label="Shape categories"></nav>
+
+    <main id="shape-grid-wrap" class="grid-wrap">
+      <div id="shape-grid" class="shape-grid"></div>
+    </main>
+
+    <footer class="hint-footer">
+      Mouse / Touch: Click &amp; Drag to draw &nbsp;|&nbsp; Gamepad: D-Pad / Stick to browse • A to play • Hold A or RT to draw
+    </footer>
+  </div>
+
+  <!-- GAME VIEW -->
+  <div id="game-view" class="view">
+    <header class="game-topbar">
+      <div class="topbar-left">
+        <button id="back-menu-btn" class="btn" type="button">← Shapes (B)</button>
+        <button id="prev-shape-btn" class="btn" type="button">◀ LB</button>
+      </div>
+      <div class="topbar-center">
+        <div id="shape-title" class="shape-title">#001 Perfect Circle</div>
+        <div id="shape-meta" class="shape-meta">Polygons &amp; Stars • Easy</div>
+      </div>
+      <div class="topbar-right">
+        <span id="best-label" class="best-label">Best: --</span>
+        <button id="game-memory-btn" class="btn btn-toggle" type="button">Memory: OFF (M)</button>
+        <button id="guide-btn" class="btn" type="button">Guide: Faint (G)</button>
+        <button id="next-shape-btn" class="btn" type="button">RB ▶</button>
+      </div>
+    </header>
+
+    <div id="canvas-stage" class="canvas-stage">
+      <canvas id="draw-canvas"></canvas>
+
+      <div id="live-hud" class="live-hud">
+        <div id="live-score" class="live-score">0.0%</div>
+        <div id="live-sub" class="live-sub">Click &amp; Drag or Hold A / RT to draw</div>
+      </div>
+
+      <div id="result-panel" class="result-panel hidden" role="dialog" aria-modal="true">
+        <div id="new-best-badge" class="new-best hidden">★ NEW PERSONAL BEST! ★</div>
+        <div class="result-score-row">
+          <span id="result-grade" class="result-grade">S</span>
+          <span id="result-score" class="result-score">95.2%</span>
+        </div>
+        <div id="result-comment" class="result-comment">Incredible precision!</div>
+        <div id="result-details" class="result-details">Precision: 96.0% • Coverage: 100%</div>
+        <div class="result-actions">
+          <button id="retry-btn" class="btn btn-primary" type="button">Retry (R)</button>
+          <button id="result-next-btn" class="btn" type="button">Next (RB)</button>
+          <button id="result-menu-btn" class="btn" type="button">Menu</button>
+        </div>
+      </div>
+    </div>
+
+    <footer class="hint-footer">
+      Mouse / Touch: Drag to draw • R: Retry • G: Guide • M: Memory &nbsp;|&nbsp; Gamepad: Stick: Move • A/RT: Draw • LT: Precision • X: Memory • Y: Retry • LB/RB: Shape
+    </footer>
+  </div>
+
+  <script src="./shapes.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
