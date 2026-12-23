@@ -5,11 +5,114 @@
   const State = { READY: 0, DRAWING: 1, FINISHED: 2 };
 
   // Persistent state
+  let currentMode = "sandbox"; // "sandbox" or "story"
   let currentShapeIndex = 0;
   let guideMode = GuideMode.FAINT;
   let memoryMode = false;
   let bestScores = {};
   let memoryScores = {};
+  let storyChapter = 0; // 0 .. STORY_CHAPTERS.length (== length means completed)
+
+  const STORY_REQUIRED_SCORE = 88.0; // Grade A
+
+  const STORY_CHAPTERS = [
+    {
+      shapeId: "circle",
+      emoji: "🧙‍♂️",
+      title: "Chapter 1: The Slightly Damp Portal",
+      intro: "“Ah, greetings apprentice! I locked myself out of my wizard tower—again. My wand snapped in half, so I need YOU to trace a Perfect Circle in the air to open a portal. Please don't make it an egg; last time I ended up in a chicken coop.”",
+      passText: "“WHOOSH! A textbook portal! Granted, it smells faintly of cinnamon, but we're inside!”",
+      failText: "“Hmm... that summoned a slightly damp pigeon instead of a portal. We need at least a Grade A (88%)!”"
+    },
+    {
+      shapeId: "triangle",
+      emoji: "🧀",
+      title: "Chapter 2: Emergency Cheese Conjuration",
+      intro: "“Before we save the realm, I haven't eaten since Tuesday. According to page 4 of 'Cooking With Chaos,' tracing a sharp Equilateral Triangle summons a wedge of Aged Gouda.”",
+      passText: "“Mamma mia! Look at those crisp 60-degree corners—and zero mold!”",
+      failText: "“Oof. That produced a lukewarm crouton. Give me a sharper Triangle (Grade A / 88%+)!”"
+    },
+    {
+      shapeId: "square",
+      emoji: "🍞",
+      title: "Chapter 3: Contain the Angry Toast",
+      intro: "“Bad news: my enchanted toaster gained sentience and is now biting ankles. Trace a sturdy Square forcefield around it before it Unionizes with the microwave!”",
+      passText: "“CLANG! The toaster is safely boxed in! It's glaring at us, but it can't reach.”",
+      failText: "“It chewed right through the wobbly corner! Tighten up that Square to Grade A (88%+)!”"
+    },
+    {
+      shapeId: "lightning",
+      emoji: "⚡",
+      title: "Chapter 4: Jump-Start the Broomstick",
+      intro: "“We need to fly to the Grand Bazaar, but I left my broomstick's headlights on all winter. Draw a Lightning Bolt to give it a magical jump-start!”",
+      passText: "“ZAP! Purring like a caffeinated Nimbus! Hold onto your hat!”",
+      failText: "“Just a mild static shock. Barnaby's hair is standing up, but the broom's still dead. Aim for Grade A!”"
+    },
+    {
+      shapeId: "star_5",
+      emoji: "🦆",
+      title: "Chapter 5: Summon a Majestic Familiar",
+      intro: "“Every great wizard needs a noble familiar! Last time I tried this, I sneezed and summoned a duck named Gerald who judges my life choices. Trace a 5-Point Star!”",
+      passText: "“TA-DA! A shimmering phoenix! ...Wait, it's still Gerald, but now he's wearing a tiny cape. Progress!”",
+      failText: "“That just summoned a mildly confused pigeon. Let's get a Grade A (88%+) on that Star!”"
+    },
+    {
+      shapeId: "heart",
+      emoji: "🐉",
+      title: "Chapter 6: Hugs, Not Third-Degree Burns",
+      intro: "“A grumpy dragon is napping right in front of the Wizard Potion Mart. Instead of fighting it, let's cast 'Aggressive Affection' with a Heart rune!”",
+      passText: "“Aww! The dragon blushed, gave us a gentle fist-bump, and rolled over! Shopping time!”",
+      failText: "“Uh oh, the dragon looks mildly offended by that lopsided heart. Try again for Grade A (88%+)!”"
+    },
+    {
+      shapeId: "crescent",
+      emoji: "🌙",
+      title: "Chapter 7: Toggle Night Mode",
+      intro: "“I accidentally set the sky to 'Noon Forever' three days ago and the owls are furious. Trace a Crescent Moon to switch the universe back to Night Mode!”",
+      passText: "“CLICK! Ah, sweet darkness. The owls just gave us a polite nod of approval.”",
+      failText: "“The sun merely flickered like a dying fluorescent bulb. Needs Grade A (88%+)!”"
+    },
+    {
+      shapeId: "spiral",
+      emoji: "🌀",
+      title: "Chapter 8: Distract the Tax Inspector",
+      intro: "“Duck! It's the Royal Tax Inspector! If he sees my cauldron, he'll tax it as a 'luxury jacuzzi.' Trace an Archimedean Spiral to hypnotize him into thinking it's a soup bowl!”",
+      passText: "“'Ah yes, carry on, Soup Master,' he said, and wandered off! Flawless!”",
+      failText: "“He squinted and started pulling out a clipboard! Spin that Spiral cleaner—Grade A (88%+)!”"
+    },
+    {
+      shapeId: "ghost",
+      emoji: "👻",
+      title: "Chapter 9: Apologize to the Haunted Fridge",
+      intro: "“Remember Gerald's cousin, the ghost haunting my refrigerator? He's holding the leftover pizza hostage. Draw a Friendly Ghost rune to negotiate peace!”",
+      passText: "“'Fair enough,' the fridge whispered, and slid out two slices of pepperoni!”",
+      failText: "“The fridge slammed its door and hissed. We need at least Grade A (88%+)!”"
+    },
+    {
+      shapeId: "hourglass",
+      emoji: "⏳",
+      title: "Chapter 10: Rewind the Exploded Soufflé",
+      intro: "“I tried to microwave the pizza with a fork. Now the kitchen is a crater. Trace an Hourglass to rewind time by 45 seconds!”",
+      passText: "“TICK-TOCK-WHOOSH! The kitchen is intact AND the fork is safely on the counter!”",
+      failText: "“You only rewound time by 2 seconds—now it's exploding in slow motion! Hit Grade A (88%+)!”"
+    },
+    {
+      shapeId: "infinity",
+      emoji: "♾️",
+      title: "Chapter 11: Unlimited Mana Glitch",
+      intro: "“The Grand Wizard Exam starts in five minutes and my mana bar is at 2%. Trace an Infinity Loop—don't tell the Council, it's totally a legal exploit!”",
+      passText: "“BOING! Mana bar says 'YES'! Sparks are shooting out of my eyebrows! To the exam hall!”",
+      failText: "“Mana went up to 4% and then made a sad trombone noise. Grade A (88%+) or bust!”"
+    },
+    {
+      shapeId: "crown",
+      emoji: "👑",
+      title: "Chapter 12: Graduation Day!",
+      intro: "“This is it—the final practical exam! The Grand Council is watching with binoculars. Trace the Royal Crown to earn our official Wizard Geometry Diploma!”",
+      passText: "“STANDING OVATION! Even Gerald clapped his wings! You are officially a Grandmaster of Single-Stroke Sorcery!”",
+      failText: "“The Council held up '7.5' scorecards. So close! Give that Crown a Grade A (88%+)!”"
+    }
+  ];
 
   function loadStorage() {
     try {
@@ -21,6 +124,7 @@
         if (parsed.memoryScores) memoryScores = parsed.memoryScores;
         if (typeof parsed.guideMode === "number") guideMode = parsed.guideMode % 3;
         if (typeof parsed.memoryMode === "boolean") memoryMode = parsed.memoryMode;
+        if (typeof parsed.storyChapter === "number") storyChapter = Math.max(0, Math.min(STORY_CHAPTERS.length, parsed.storyChapter));
       }
     } catch (_) {}
   }
@@ -32,6 +136,7 @@
         JSON.stringify({
           guideMode,
           memoryMode,
+          storyChapter,
           scores: bestScores,
           memoryScores
         })
@@ -108,8 +213,27 @@
   }
 
   // DOM References
+  const homeView = document.getElementById("home-view");
+  const enterStoryBtn = document.getElementById("enter-story-btn");
+  const enterSandboxBtn = document.getElementById("enter-sandbox-btn");
+  const storyProgressPill = document.getElementById("story-progress-pill");
+  const sandboxProgressPill = document.getElementById("sandbox-progress-pill");
+
+  const storyView = document.getElementById("story-view");
+  const storyHomeBtn = document.getElementById("story-home-btn");
+  const storyRestartBtn = document.getElementById("story-restart-btn");
+  const storyChapterBadge = document.getElementById("story-chapter-badge");
+  const storySpeakerEmoji = document.getElementById("story-speaker-emoji");
+  const storyTitleEl = document.getElementById("story-title");
+  const storyTextEl = document.getElementById("story-text");
+  const storyPreviewCanvas = document.getElementById("story-preview-canvas");
+  const storySpellName = document.getElementById("story-spell-name");
+  const storyGoalText = document.getElementById("story-goal-text");
+  const storyCastBtn = document.getElementById("story-cast-btn");
+
   const menuView = document.getElementById("menu-view");
   const gameView = document.getElementById("game-view");
+  const sandboxHomeBtn = document.getElementById("sandbox-home-btn");
   const statsLabel = document.getElementById("stats-label");
   const searchInput = document.getElementById("search-input");
   const menuMemoryBtn = document.getElementById("menu-memory-btn");
@@ -140,6 +264,7 @@
   const resultScoreEl = document.getElementById("result-score");
   const resultCommentEl = document.getElementById("result-comment");
   const resultDetailsEl = document.getElementById("result-details");
+  const storyOutcomeBox = document.getElementById("story-outcome-box");
   const retryBtn = document.getElementById("retry-btn");
   const resultNextBtn = document.getElementById("result-next-btn");
   const resultMenuBtn = document.getElementById("result-menu-btn");
@@ -292,18 +417,82 @@
     });
   }
 
-  function showMenu() {
+  function setActiveView(viewEl) {
+    homeView.classList.remove("active");
+    storyView.classList.remove("active");
+    menuView.classList.remove("active");
     gameView.classList.remove("active");
-    menuView.classList.add("active");
+    viewEl.classList.add("active");
+  }
+
+  function showHome() {
+    setActiveView(homeView);
+    const total = ShapeLibrary.getShapeCount();
+    const completed = Object.keys(activeDict()).length;
+    sandboxProgressPill.textContent = `${completed} / ${total} Completed`;
+    if (storyChapter >= STORY_CHAPTERS.length) {
+      storyProgressPill.textContent = `Completed! (${STORY_CHAPTERS.length} / ${STORY_CHAPTERS.length})`;
+    } else {
+      storyProgressPill.textContent = `Chapter ${storyChapter + 1} / ${STORY_CHAPTERS.length}`;
+    }
+  }
+
+  function findShapeIndexById(id) {
+    const all = ShapeLibrary.getAllShapes();
+    const idx = all.findIndex((s) => s.id === id);
+    return idx >= 0 ? idx : 0;
+  }
+
+  function showStoryInterlude() {
+    currentMode = "story";
+    setActiveView(storyView);
+
+    if (storyChapter >= STORY_CHAPTERS.length) {
+      storyChapterBadge.textContent = "STORY COMPLETE!";
+      storySpeakerEmoji.textContent = "🎓";
+      storyTitleEl.textContent = "Epilogue: Grandmaster of Geometry";
+      storyTextEl.textContent =
+        "“We did it! The Council gave us a shiny diploma, Gerald got a promotion to Chief Security Duck, and my toaster finally apologized. Feel free to replay the story anytime or test your skills in Sandbox Mode!”";
+      storySpellName.textContent = "All 12 Spells Mastered!";
+      storyGoalText.innerHTML = "Reward: <strong>Infinite Bragging Rights</strong>";
+      storyCastBtn.textContent = "Go to Sandbox Mode";
+      const starShape = ShapeLibrary.getShape(findShapeIndexById("crown"));
+      requestAnimationFrame(() => drawPreviewCanvas(storyPreviewCanvas, starShape, "#ffdd44"));
+      return;
+    }
+
+    const ch = STORY_CHAPTERS[storyChapter];
+    const shapeIdx = findShapeIndexById(ch.shapeId);
+    const shape = ShapeLibrary.getShape(shapeIdx);
+
+    storyChapterBadge.textContent = `Chapter ${storyChapter + 1} of ${STORY_CHAPTERS.length}`;
+    storySpeakerEmoji.textContent = ch.emoji;
+    storyTitleEl.textContent = ch.title;
+    storyTextEl.textContent = ch.intro;
+    storySpellName.textContent = `Rune: ${shape.name}`;
+    storyGoalText.innerHTML = `Required Grade: <strong>A (${STORY_REQUIRED_SCORE.toFixed(0)}%+)</strong>`;
+    storyCastBtn.textContent = "Cast Spell! (A / Space)";
+    requestAnimationFrame(() => drawPreviewCanvas(storyPreviewCanvas, shape, "#6ce5ff"));
+  }
+
+  function showMenu() {
+    currentMode = "sandbox";
+    setActiveView(menuView);
     syncMemoryButtons();
     updateStats();
     populateGrid();
   }
 
-  function startShape(index) {
+  function startShape(index, mode = "sandbox") {
+    currentMode = mode;
     currentShapeIndex = ((index % ShapeLibrary.getShapeCount()) + ShapeLibrary.getShapeCount()) % ShapeLibrary.getShapeCount();
-    menuView.classList.remove("active");
-    gameView.classList.add("active");
+    setActiveView(gameView);
+
+    const isStory = currentMode === "story";
+    prevShapeBtn.classList.toggle("hidden", isStory);
+    nextShapeBtn.classList.toggle("hidden", isStory);
+    backMenuBtn.textContent = isStory ? "← Story (B)" : "← Shapes (B)";
+
     resizeCanvas();
     loadCurrentShape();
   }
@@ -359,8 +548,14 @@
     targetPts = currentShape.points;
     isClosed = currentShape.isClosed;
 
-    shapeTitleEl.textContent = `#${String(currentShapeIndex + 1).padStart(3, "0")}  ${currentShape.name}`;
-    shapeMetaEl.textContent = `${currentShape.category}  •  ${currentShape.difficulty}`;
+    shapeTitleEl.textContent =
+      currentMode === "story"
+        ? `Ch. ${storyChapter + 1}/${STORY_CHAPTERS.length} — ${currentShape.name}`
+        : `#${String(currentShapeIndex + 1).padStart(3, "0")}  ${currentShape.name}`;
+    shapeMetaEl.textContent =
+      currentMode === "story"
+        ? `Target: Grade A (${STORY_REQUIRED_SCORE.toFixed(0)}%+)  •  ${currentShape.difficulty}`
+        : `${currentShape.category}  •  ${currentShape.difficulty}`;
     refreshBestLabel();
     resetAttempt();
   }
@@ -390,6 +585,8 @@
     covered = new Array(targetPts.length).fill(false);
 
     resultPanel.classList.add("hidden");
+    storyOutcomeBox.classList.add("hidden");
+    storyOutcomeBox.classList.remove("pass", "fail");
     liveHud.classList.remove("hidden");
     liveScoreEl.textContent = "0.0%";
     liveScoreEl.style.color = "#eef2ff";
@@ -665,9 +862,29 @@
     resultCommentEl.textContent = getComment(score, coverage);
     resultDetailsEl.textContent = `Precision: ${precision.toFixed(1)}%   •   Coverage: ${Math.round(coverage * 100)}%`;
     newBestBadge.classList.toggle("hidden", !isNewBest);
+
+    if (currentMode === "story") {
+      const ch = STORY_CHAPTERS[storyChapter];
+      const passed = score >= STORY_REQUIRED_SCORE;
+      storyOutcomeBox.classList.remove("hidden", "pass", "fail");
+      storyOutcomeBox.classList.add(passed ? "pass" : "fail");
+      storyOutcomeBox.textContent = passed ? ch.passText : ch.failText;
+      resultNextBtn.classList.toggle("hidden", !passed);
+      resultNextBtn.textContent = storyChapter + 1 >= STORY_CHAPTERS.length ? "Finish Story →" : "Continue Story →";
+      resultMenuBtn.textContent = "Story";
+    } else {
+      storyOutcomeBox.classList.add("hidden");
+      resultNextBtn.classList.remove("hidden");
+      resultNextBtn.textContent = "Next (RB)";
+      resultMenuBtn.textContent = "Menu";
+    }
+
     resultPanel.classList.remove("hidden");
 
-    if (inputMode === "gamepad") retryBtn.focus();
+    if (inputMode === "gamepad") {
+      if (currentMode === "story" && score >= STORY_REQUIRED_SCORE) resultNextBtn.focus();
+      else retryBtn.focus();
+    }
     drawCanvas();
   }
 
@@ -787,13 +1004,24 @@
   canvas.addEventListener("pointercancel", onPointerEnd);
 
   window.addEventListener("keydown", (e) => {
+    if (storyView.classList.contains("active")) {
+      if (e.key === " " || e.key === "Enter") {
+        e.preventDefault();
+        storyCastBtn.click();
+      } else if (e.key === "Escape") {
+        showHome();
+      }
+      return;
+    }
     if (!gameView.classList.contains("active")) return;
-    if (e.key === "Escape") showMenu();
-    else if (e.key === "r" || e.key === "R") resetAttempt();
+    if (e.key === "Escape") {
+      if (currentMode === "story") showStoryInterlude();
+      else showMenu();
+    } else if (e.key === "r" || e.key === "R") resetAttempt();
     else if (e.key === "g" || e.key === "G") cycleGuide();
     else if (e.key === "m" || e.key === "M") toggleMemoryMode();
-    else if (e.key === "ArrowLeft" || e.key === "[") switchShape(-1);
-    else if (e.key === "ArrowRight" || e.key === "]") switchShape(1);
+    else if (currentMode === "sandbox" && (e.key === "ArrowLeft" || e.key === "[")) switchShape(-1);
+    else if (currentMode === "sandbox" && (e.key === "ArrowRight" || e.key === "]")) switchShape(1);
   });
 
   function cycleGuide() {
@@ -841,7 +1069,21 @@
       const pressed = (idx) => Boolean(gp.buttons[idx]?.pressed);
       const justPressed = (idx) => pressed(idx) && !prevButtons[idx];
 
-      if (menuView.classList.contains("active")) {
+      if (homeView.classList.contains("active")) {
+        const homeBtns = [enterStoryBtn, enterSandboxBtn];
+        if ((pressed(14) || pressed(15) || Math.abs(gp.axes[0] || 0) > 0.5) && menuNavCooldown <= 0) {
+          menuNavCooldown = 0.2;
+          const idx = document.activeElement === enterSandboxBtn ? 0 : 1;
+          homeBtns[idx].focus();
+        }
+        if (justPressed(0)) {
+          if (document.activeElement === enterSandboxBtn) enterSandboxBtn.click();
+          else enterStoryBtn.click();
+        }
+      } else if (storyView.classList.contains("active")) {
+        if (justPressed(0)) storyCastBtn.click();
+        if (justPressed(1)) showHome();
+      } else if (menuView.classList.contains("active")) {
         // Menu navigation
         const dx = (pressed(15) ? 1 : 0) - (pressed(14) ? 1 : 0) + (Math.abs(gp.axes[0] || 0) > 0.5 ? Math.sign(gp.axes[0]) : 0);
         const dy = (pressed(13) ? 1 : 0) - (pressed(12) ? 1 : 0) + (Math.abs(gp.axes[1] || 0) > 0.5 ? Math.sign(gp.axes[1]) : 0);
@@ -886,11 +1128,12 @@
 
         if (justPressed(2)) toggleMemoryMode(); // X
         if (justPressed(3)) resetAttempt(); // Y
-        if (justPressed(4)) switchShape(-1); // LB
-        if (justPressed(5)) switchShape(1); // RB
+        if (currentMode === "sandbox" && justPressed(4)) switchShape(-1); // LB
+        if (currentMode === "sandbox" && justPressed(5)) switchShape(1); // RB
         if (justPressed(1)) {
           // B
           if (state === State.FINISHED) resetAttempt();
+          else if (currentMode === "story") showStoryInterlude();
           else showMenu();
         }
 
@@ -918,18 +1161,50 @@
   // =========================================================================
   // WIRE UI & INIT
   // =========================================================================
+  enterStoryBtn.addEventListener("click", showStoryInterlude);
+  enterSandboxBtn.addEventListener("click", showMenu);
+  sandboxHomeBtn.addEventListener("click", showHome);
+  storyHomeBtn.addEventListener("click", showHome);
+  storyRestartBtn.addEventListener("click", () => {
+    storyChapter = 0;
+    saveStorage();
+    showStoryInterlude();
+  });
+  storyCastBtn.addEventListener("click", () => {
+    if (storyChapter >= STORY_CHAPTERS.length) {
+      showMenu();
+      return;
+    }
+    const ch = STORY_CHAPTERS[storyChapter];
+    startShape(findShapeIndexById(ch.shapeId), "story");
+  });
+
   searchInput.addEventListener("input", populateGrid);
   menuMemoryBtn.addEventListener("click", toggleMemoryMode);
   gameMemoryBtn.addEventListener("click", toggleMemoryMode);
   guideBtn.addEventListener("click", cycleGuide);
-  randomBtn.addEventListener("click", () => startShape(Math.floor(Math.random() * ShapeLibrary.getShapeCount())));
+  randomBtn.addEventListener("click", () => startShape(Math.floor(Math.random() * ShapeLibrary.getShapeCount()), "sandbox"));
 
-  backMenuBtn.addEventListener("click", showMenu);
+  backMenuBtn.addEventListener("click", () => {
+    if (currentMode === "story") showStoryInterlude();
+    else showMenu();
+  });
   prevShapeBtn.addEventListener("click", () => switchShape(-1));
   nextShapeBtn.addEventListener("click", () => switchShape(1));
   retryBtn.addEventListener("click", resetAttempt);
-  resultNextBtn.addEventListener("click", () => switchShape(1));
-  resultMenuBtn.addEventListener("click", showMenu);
+  resultNextBtn.addEventListener("click", () => {
+    if (currentMode === "story") {
+      storyChapter = Math.min(STORY_CHAPTERS.length, storyChapter + 1);
+      saveStorage();
+      showStoryInterlude();
+    } else {
+      switchShape(1);
+    }
+  });
+  resultMenuBtn.addEventListener("click", () => {
+    if (currentMode === "story") showStoryInterlude();
+    else showMenu();
+  });
   window.addEventListener("resize", () => {
     if (gameView.classList.contains("active")) resizeCanvas();
   });
@@ -937,9 +1212,11 @@
   loadStorage();
   const totalCount = ShapeLibrary.getShapeCount();
   const titleEl = document.getElementById("menu-title");
-  if (titleEl) titleEl.textContent = `PERFECT SHAPE ${totalCount}`;
+  if (titleEl) titleEl.textContent = `SANDBOX — ${totalCount} SHAPES`;
+  const homeTitleEl = document.getElementById("home-title");
+  if (homeTitleEl) homeTitleEl.textContent = `PERFECT SHAPE ${totalCount}`;
   searchInput.placeholder = `Search ${totalCount} single-stroke shapes...`;
   buildCategories();
-  showMenu();
+  showHome();
   requestAnimationFrame(pollGamepad);
 })();

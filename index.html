@@ -8,15 +8,78 @@
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
-  <!-- MENU VIEW -->
-  <div id="menu-view" class="view active">
+  <!-- HOME VIEW -->
+  <div id="home-view" class="view active">
+    <div class="home-container">
+      <div class="home-hero">
+        <div class="home-badge">250 SINGLE-STROKE SHAPES</div>
+        <h1 id="home-title">PERFECT SHAPE</h1>
+        <p class="home-tagline">Draw with precision. Watch your line glow green on-track or red off-track.</p>
+      </div>
+
+      <div class="mode-cards">
+        <button id="enter-story-btn" class="mode-card mode-story" type="button">
+          <div class="mode-icon">🧙‍♂️</div>
+          <div class="mode-name">Story Mode</div>
+          <div class="mode-desc">Help Barnaby the Wizard cast spells! Earn at least <strong>Grade A (88%+)</strong> on each rune to advance the tale.</div>
+          <div id="story-progress-pill" class="mode-pill">Chapter 1 / 12</div>
+        </button>
+
+        <button id="enter-sandbox-btn" class="mode-card mode-sandbox" type="button">
+          <div class="mode-icon">🎨</div>
+          <div class="mode-name">Sandbox</div>
+          <div class="mode-desc">Freely browse &amp; master all <strong>250 shapes</strong> in Guided or Memory Mode (no guidelines, any size).</div>
+          <div id="sandbox-progress-pill" class="mode-pill">0 / 250 Completed</div>
+        </button>
+      </div>
+
+      <footer class="hint-footer home-footer">
+        Mouse / Touch: Click &amp; Drag to draw &nbsp;|&nbsp; Gamepad: D-Pad / Stick to navigate • A to select • Hold A or RT to draw
+      </footer>
+    </div>
+  </div>
+
+  <!-- STORY INTERLUDE VIEW -->
+  <div id="story-view" class="view">
+    <div class="story-shell">
+      <div class="story-topbar">
+        <button id="story-home-btn" class="btn" type="button">← Main Menu</button>
+        <span id="story-chapter-badge" class="story-chapter-badge">Chapter 1 of 12</span>
+        <button id="story-restart-btn" class="btn" type="button">Restart Story</button>
+      </div>
+
+      <div class="story-card">
+        <div id="story-speaker-emoji" class="story-emoji">🧙‍♂️</div>
+        <h2 id="story-title" class="story-title">Chapter 1: The Slightly Damp Portal</h2>
+        <p id="story-text" class="story-text"></p>
+
+        <div class="story-spell-box">
+          <canvas id="story-preview-canvas" class="story-preview-canvas"></canvas>
+          <div class="story-spell-info">
+            <div id="story-spell-name" class="story-spell-name">Rune: Perfect Circle</div>
+            <div id="story-goal-text" class="story-goal-text">Required Grade: <strong>A (88.0%+)</strong></div>
+          </div>
+        </div>
+
+        <div class="story-actions">
+          <button id="story-cast-btn" class="btn btn-primary btn-lg" type="button">Cast Spell! (A / Space)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SANDBOX MENU VIEW -->
+  <div id="menu-view" class="view">
     <header class="menu-header">
       <div class="title-block">
-        <h1 id="menu-title">PERFECT SHAPE</h1>
-        <p id="stats-label" class="subtitle">Guided Mode • 0 / 100 Completed • Avg Score: 0.0%</p>
+        <div class="sandbox-title-row">
+          <button id="sandbox-home-btn" class="btn" type="button">← Main Menu</button>
+          <h1 id="menu-title">SANDBOX — 250 SHAPES</h1>
+        </div>
+        <p id="stats-label" class="subtitle">Guided Mode • 0 / 250 Completed • Avg Score: 0.0%</p>
       </div>
       <div class="header-actions">
-        <input id="search-input" type="search" placeholder="Search shapes..." autocomplete="off" />
+        <input id="search-input" type="search" placeholder="Search 250 shapes..." autocomplete="off" />
         <button id="menu-memory-btn" class="btn btn-toggle" type="button">Memory Mode: OFF</button>
         <button id="random-btn" class="btn btn-primary" type="button">Random Shape</button>
       </div>
@@ -68,6 +131,7 @@
         </div>
         <div id="result-comment" class="result-comment">Incredible precision!</div>
         <div id="result-details" class="result-details">Precision: 96.0% • Coverage: 100%</div>
+        <div id="story-outcome-box" class="story-outcome-box hidden"></div>
         <div class="result-actions">
           <button id="retry-btn" class="btn btn-primary" type="button">Retry (R)</button>
           <button id="result-next-btn" class="btn" type="button">Next (RB)</button>
